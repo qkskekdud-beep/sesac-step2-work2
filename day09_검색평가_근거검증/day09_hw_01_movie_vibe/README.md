@@ -61,25 +61,25 @@ Codex 의 추천이나 계획에 모르는 말, 근거가 없는 선택, 과제 
 
 **목표:** `data/movies_2026.jsonl` 의 영화 하나를 Document 하나로 만듭니다. page_content 에는 검색할 글을, metadata 에는 검색 조건과 화면에 쓸 값을 넣습니다.
 
-- [ ] Codex 요청(데이터 확인): "data/movies_2026.jsonl 을 직접 열어 영화 수와 첫 영화를 그대로 보여 주고, 필드마다 값이 어떻게 들어 있는지와 감독과 출연 이름 가운데 한글 표기가 없는 이름이 몇 개인지 알려 줘"
-- [ ] Codex 요청(Document 구성): "영화 하나를 Document 하나로 만들려고 해. page_content 에 넣을 글과 metadata 에 넣을 필드를 근거와 함께 추천해 줘"
-- [ ] 05절에 기술적 의사결정 적기
-- [ ] Codex 요청(구현 계획): "정한 글과 metadata 로 영화마다 Document 를 만드는 함수의 구현 계획을 보여 줘"
-- [ ] 계획을 읽고 모르는 부분은 되물은 뒤 승인하고 구현
-- [ ] Codex 요청(결과 확인): "영어로만 저장된 이름이 있는 영화의 Document 하나를 그대로 보여 주고, Document 수가 영화 수와 같은지 알려 줘"
-- [ ] commit
+- [V] Codex 요청(데이터 확인): "data/movies_2026.jsonl 을 직접 열어 영화 수와 첫 영화를 그대로 보여 주고, 필드마다 값이 어떻게 들어 있는지와 감독과 출연 이름 가운데 한글 표기가 없는 이름이 몇 개인지 알려 줘"
+- [V] Codex 요청(Document 구성): "영화 하나를 Document 하나로 만들려고 해. page_content 에 넣을 글과 metadata 에 넣을 필드를 근거와 함께 추천해 줘"
+- [V] 05절에 기술적 의사결정 적기
+- [V] Codex 요청(구현 계획): "정한 글과 metadata 로 영화마다 Document 를 만드는 함수의 구현 계획을 보여 줘"
+- [V] 계획을 읽고 모르는 부분은 되물은 뒤 승인하고 구현
+- [V] Codex 요청(결과 확인): "영어로만 저장된 이름이 있는 영화의 Document 하나를 그대로 보여 주고, Document 수가 영화 수와 같은지 알려 줘"
+- [V] commit
 
 ### 2단계 임베딩과 적재
 
 **목표:** 1단계 Document 를 벡터 DB 에 적재하고, 질문과 비슷한 영화 k편(가져올 편수)을 유사도와 함께 돌려주는 의미 검색 함수를 만듭니다. 다시 적재해도 같은 영화가 두 번 들어가지 않게 합니다. 벡터 DB 는 Chroma 와 Supabase pgvector 가운데 내가 고르고, 7단계 하이브리드 검색도 그 DB 에 맞춰 합니다.
 
-- [ ] Codex 요청(데이터 확인): "1단계 Document 의 metadata 에 든 키와 값의 종류를 알려 줘"
-- [ ] Codex 요청(임베딩과 벡터 DB): "solar-embedding-2 와 bekko 가운데 임베딩 모델, Chroma 와 Supabase pgvector 가운데 벡터 DB 를 근거와 함께 추천해 줘. 다시 적재해도 같은 영화가 두 번 들어가면 안 되고, 7단계에서 하이브리드 검색도 할 거야"
-- [ ] 05절에 기술적 의사결정 적기
-- [ ] Codex 요청(구현 계획): "정한 모델과 벡터 DB 로 Document 를 적재하는 함수와, 질문을 받아 가까운 영화 k편을 유사도와 함께 돌려주는 의미 검색 함수의 구현 계획을 보여 줘"
-- [ ] 계획을 읽고 모르는 부분은 되물은 뒤 승인하고 구현
-- [ ] Codex 요청(결과 확인): "적재를 두 번 돌린 뒤 벡터 DB 의 영화 수가 Document 수와 같은지 보여 주고, 아무 영화 줄거리로 질문 하나를 만들어 의미 검색 상위 3편을 유사도와 함께 보여 줘"
-- [ ] commit
+- [V] Codex 요청(데이터 확인): "1단계 Document 의 metadata 에 든 키와 값의 종류를 알려 줘"
+- [V] Codex 요청(임베딩과 벡터 DB): "solar-embedding-2 와 bekko 가운데 임베딩 모델, Chroma 와 Supabase pgvector 가운데 벡터 DB 를 근거와 함께 추천해 줘. 다시 적재해도 같은 영화가 두 번 들어가면 안 되고, 7단계에서 하이브리드 검색도 할 거야"
+- [V] 05절에 기술적 의사결정 적기
+- [V] Codex 요청(구현 계획): "정한 모델과 벡터 DB 로 Document 를 적재하는 함수와, 질문을 받아 가까운 영화 k편을 유사도와 함께 돌려주는 의미 검색 함수의 구현 계획을 보여 줘"
+- [V] 계획을 읽고 모르는 부분은 되물은 뒤 승인하고 구현
+- [V] Codex 요청(결과 확인): "적재를 두 번 돌린 뒤 벡터 DB 의 영화 수가 Document 수와 같은지 보여 주고, 아무 영화 줄거리로 질문 하나를 만들어 의미 검색 상위 3편을 유사도와 함께 보여 줘"
+- [V] commit
 
 ### 3단계 근거 답변
 
@@ -209,9 +209,9 @@ Supabase(PostgreSQL)와 일반 벡터 DB(Chroma)는 하이브리드 검색 방�
 - 최종 결정과 이유: 영화 한 편마다 Document 하나를 만들고, 제목·장르·인물 이름·기본 정보·줄거리를 `page_content` 에 넣는다. 원본 영화 `id` 와 검색 필터·화면에 필요한 값을 metadata 에 보존해 검색 결과를 원본과 연결하고 후속 필터링 및 표시를 할 수 있게 한다. 목록형 metadata 의 구체적인 저장 형태는 벡터 DB 선택 후 확인한다.
 
 ### 2단계 임베딩과 적재
-- 에이전트 추천과 근거:
-- 내 의견:
-- 최종 결정과 이유:
+- 에이전트 추천과 근거: 87개 Document 의 metadata 는 정수(`id`, `runtime`, `vote_count`), 실수(`vote_average`), 문자열(`title`, `original_title`, `release_date`, `original_language`, `poster_path`), 문자열 목록(`genres`, `directors`, `directors_original`, `cast`, `cast_original`)으로 구성되고 null 값은 없다. 한국어 줄거리와 한글·영어·원어 이름이 섞인 작은 데이터셋이므로, 100개 이상 언어를 지원하고 CPU 에서도 돌릴 수 있는 Bekko `a25m` 를 추천한다([모델 카드](https://huggingface.co/hotchpotch/bekko-embedding-v1-a25m)). 로컬 저장이 가능하고 배열형 metadata 와 배열 원소 필터를 지원하는 Chroma 를 추천한다([metadata 배열 필터](https://docs.trychroma.com/docs/querying-collections/metadata-filtering)). 기존 영화 `id` 를 문자열 ID 로 전달해 upsert 하면 같은 영화를 다시 적재할 때 기존 항목을 갱신한다([upsert 문서](https://docs.trychroma.com/docs/collections/update-data)). 7단계 하이브리드 검색은 Chroma 의미 검색과 BM25 키워드 검색의 순위를 `EnsembleRetriever` 의 RRF 로 합칠 수 있고, 이 저장소에는 `rank-bm25` 가 이미 있다([LangChain RRF 문서](https://reference.langchain.com/python/langchain-classic/retrievers/ensemble/EnsembleRetriever)). Solar Embedding 2 는 질문·문서 전용 모델과 8k 입력을 제공하고 입력 텍스트 수 기준으로 87개 문서는 최대 100개 배치 범위에 들지만, 외부 API 호출이 필요하다([Upstage 문서](https://console.upstage.ai/docs/capabilities/embed)).
+- 내 의견: 추천에 동의함. Solar 는 API 를 받아 설정해야 해서 번거롭다. Chroma 로도 하이브리드 검색을 할 수 있는지 확인함.
+- 최종 결정과 이유: 임베딩은 Bekko `a25m`, 벡터 DB 는 Chroma 로 정한다. 모델을 로컬에서 실행하고, 기존 영화 `id` 를 문자열 벡터 ID 로 사용해 재적재 시 중복 대신 갱신한다. Chroma 의 로컬 영구 저장으로 과제 폴더의 `chroma_db/` 를 사용하며, 7단계에는 Chroma 검색기와 BM25 검색기를 RRF 로 결합한다. 장르·감독·출연 목록 metadata 는 배열로 유지해 필터링에 활용한다.
 
 ### 3단계 근거 답변
 - 에이전트 추천과 근거:
