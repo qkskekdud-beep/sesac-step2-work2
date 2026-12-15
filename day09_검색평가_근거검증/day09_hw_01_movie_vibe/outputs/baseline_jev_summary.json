@@ -1,0 +1,112 @@
+{
+  "golden_count": 47,
+  "document_in_count": 45,
+  "document_out_count": 2,
+  "metric_averages": {
+    "Faithfulness": 0.9494444444444444,
+    "Answer Relevancy": 0.9364444444444444,
+    "Answer Correctness": 0.8508510638297869,
+    "Context Precision": 0.8252592592592591,
+    "Context Recall": 0.896611111111111,
+    "Context Relevancy": 0.23370370370370372
+  },
+  "question_type_averages": {
+    "줄거리": {
+      "mean_score": 0.8131944444444446,
+      "scored_metrics": 30
+    },
+    "장르": {
+      "mean_score": 0.6800555555555557,
+      "scored_metrics": 30
+    },
+    "개봉일": {
+      "mean_score": 0.8238888888888888,
+      "scored_metrics": 30
+    },
+    "상영 시간": {
+      "mean_score": 0.8516944444444445,
+      "scored_metrics": 30
+    },
+    "감독": {
+      "mean_score": 0.739638888888889,
+      "scored_metrics": 30
+    },
+    "출연진": {
+      "mean_score": 0.8395,
+      "scored_metrics": 30
+    },
+    "평점": {
+      "mean_score": 0.8333333333333333,
+      "scored_metrics": 30
+    },
+    "원어·원제": {
+      "mean_score": 0.8535,
+      "scored_metrics": 30
+    },
+    "조건 검색": {
+      "mean_score": 0.5950555555555556,
+      "scored_metrics": 30
+    },
+    "문서 밖": {
+      "mean_score": 0.98,
+      "scored_metrics": 2
+    }
+  },
+  "generation_average": 0.9113503649635035,
+  "retrieval_average": 0.651858024691358,
+  "lowest_three_in_document_cases": [
+    {
+      "id": 8,
+      "question_type": "장르",
+      "question": "씬는 어떤 장르의 영화야?",
+      "expected_output": "씬는 코미디, 스릴러 장르입니다.",
+      "actual_output": "검색된 문서들에서 \"씬\"라는 제목의 영화를 확인할 수 없습니다.",
+      "retrieved_movies": [
+        "듄: 파트 3",
+        "레이 건",
+        "러너"
+      ],
+      "mean_score": 0.295,
+      "scored_metrics": 6,
+      "lowest_metric": "Answer Correctness",
+      "lowest_metric_score": 0.04,
+      "reason": "Decided by jev (TypeSafe AI), minimum confidence 0.92.\n1. actual_output 은 expected_output 과 같은 사실을 말한다. -> clearly fails (P(yes)=0.04, confidence=0.92)\nScore: 0.04 (weighted mean of 1 applicable question)."
+    },
+    {
+      "id": 21,
+      "question_type": "감독",
+      "question": "저스틴 프라이스가 감독한 영화 제목은 뭐야?",
+      "expected_output": "오메가",
+      "actual_output": "제공된 영화 문서에서 답변을 확인할 수 없습니다.",
+      "retrieved_movies": [
+        "클레이페이스",
+        "씬",
+        "퓨리어스"
+      ],
+      "mean_score": 0.29847222222222225,
+      "scored_metrics": 6,
+      "lowest_metric": "Context Recall",
+      "lowest_metric_score": 0.010833333333333334,
+      "reason": "Decided by jev (TypeSafe AI), minimum confidence 0.96.\n1. Every sentence in `expected_output` can be attributed to the facts in `retrieval_context`. -> clearly fails (P(yes)=0.01, confidence=0.98, weight=2)\n2. `retrieval_context` contains the key facts needed to write `expected_output`. -> clearly fails (P(yes)=0.02, confidence=0.96)\n3. How much of `expected_output` can be attributed to the facts in `retrieval_context`? -> \"None of it\" (expected level=0.00 of 1.00, confidence=1.00)\nScore: 0.01 (weighted mean of 3 applicable questions)."
+    },
+    {
+      "id": 45,
+      "question_type": "조건 검색",
+      "question": "2026년 3월 4일에 개봉한 애니메이션 장르의 104분짜리 영화 제목은 뭐야?",
+      "expected_output": "호퍼스",
+      "actual_output": "제공된 영화 문서에서 답변을 확인할 수 없습니다.",
+      "retrieved_movies": [
+        "와일드우드",
+        "미니언즈 & 몬스터즈",
+        "레이 건"
+      ],
+      "mean_score": 0.33013888888888887,
+      "scored_metrics": 6,
+      "lowest_metric": "Context Recall",
+      "lowest_metric_score": 0.018333333333333333,
+      "reason": "Decided by jev (TypeSafe AI), minimum confidence 0.94.\n1. Every sentence in `expected_output` can be attributed to the facts in `retrieval_context`. -> clearly fails (P(yes)=0.02, confidence=0.96, weight=2)\n2. `retrieval_context` contains the key facts needed to write `expected_output`. -> clearly fails (P(yes)=0.03, confidence=0.94)\n3. How much of `expected_output` can be attributed to the facts in `retrieval_context`? -> \"None of it\" (expected level=0.00 of 1.00, confidence=1.00)\nScore: 0.02 (weighted mean of 3 applicable questions)."
+    }
+  ],
+  "note": "문서 밖 질문은 Answer Correctness만 평가했으며, 유형별 평균에는 해당 유형에서 실행한 지표 점수만 포함했습니다.",
+  "evaluation_method": "Jev via DeepEval system_one and JevEval"
+}
