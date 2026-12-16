@@ -80,9 +80,17 @@ def grounded_answer(question: str, documents: list[Document]) -> str:
 
 def answer_movie_question(question: str, k: int = 3) -> str:
     """Retrieve the top-k movies from Chroma and answer with numbered evidence."""
+    answer, _documents = answer_movie_question_with_context(question, k=k)
+    return answer
+
+
+def answer_movie_question_with_context(
+    question: str, k: int = 3
+) -> tuple[str, list[Document]]:
+    """Return the grounded answer and the exact Documents used to generate it."""
     results = search_movies(_get_vector_store(), query=question, k=k)
     documents = [document for document, _score in results]
-    return grounded_answer(question, documents)
+    return grounded_answer(question, documents), documents
 
 
 def main() -> None:

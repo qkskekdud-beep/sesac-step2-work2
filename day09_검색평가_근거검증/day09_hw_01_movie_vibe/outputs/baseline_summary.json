@@ -1,0 +1,111 @@
+{
+  "golden_count": 47,
+  "document_in_count": 45,
+  "document_out_count": 2,
+  "metric_averages": {
+    "Faithfulness": 0.8841269841269841,
+    "Answer Relevancy": 0.8133333333333332,
+    "Answer Correctness": 0.8787234042553191,
+    "Context Precision": 0.8814814814814814,
+    "Context Recall": 0.9333333333333333,
+    "Context Relevancy": 0.17050701146149094
+  },
+  "question_type_averages": {
+    "줄거리": {
+      "mean_score": 0.7661391941391942,
+      "scored_metrics": 30
+    },
+    "장르": {
+      "mean_score": 0.80505291005291,
+      "scored_metrics": 30
+    },
+    "개봉일": {
+      "mean_score": 0.8591515151515151,
+      "scored_metrics": 30
+    },
+    "상영 시간": {
+      "mean_score": 0.8577037037037037,
+      "scored_metrics": 30
+    },
+    "감독": {
+      "mean_score": 0.6835218855218855,
+      "scored_metrics": 30
+    },
+    "출연진": {
+      "mean_score": 0.8453712237583205,
+      "scored_metrics": 30
+    },
+    "평점": {
+      "mean_score": 0.8435026455026455,
+      "scored_metrics": 30
+    },
+    "원어·원제": {
+      "mean_score": 0.8171825187271412,
+      "scored_metrics": 30
+    },
+    "조건 검색": {
+      "mean_score": 0.35654761904761906,
+      "scored_metrics": 30
+    },
+    "문서 밖": {
+      "mean_score": 1.0,
+      "scored_metrics": 2
+    }
+  },
+  "generation_average": 0.8590198123044838,
+  "retrieval_average": 0.6617739420921019,
+  "lowest_three_in_document_cases": [
+    {
+      "id": 21,
+      "question_type": "감독",
+      "question": "저스틴 프라이스가 감독한 영화 제목은 뭐야?",
+      "expected_output": "오메가",
+      "actual_output": "제공된 영화 문서에서 답변을 확인할 수 없습니다.",
+      "retrieved_movies": [
+        "클레이페이스",
+        "씬",
+        "퓨리어스"
+      ],
+      "mean_score": 0.0,
+      "scored_metrics": 6,
+      "lowest_metric": "Answer Correctness",
+      "lowest_metric_score": 0.0,
+      "reason": "정답 답변은 '오메가'로 명확히 제시되었으나, 답에서는 '제공된 영화 문서에서 답변을 확인할 수 없습니다'라고 하여 질문에 답하지 못했습니다. 평가 단계 4에 따르면 정답 답변이 답변 가능함을 전제로 할 때, 답이 답변 불가로 응답한 경우 높은 점수를 줄 수 없습니다. 또한 평가 단계 3에 따라 정답 답변과 다른 사실(답변 불가)을 제시했으므로 크게 감점됩니다. 따라서 점수는 0점입니다."
+    },
+    {
+      "id": 42,
+      "question_type": "조건 검색",
+      "question": "2026년 11월 6일에 개봉한 드라마 장르의 128분짜리 영화 제목은 뭐야?",
+      "expected_output": "아이 플레이 록키",
+      "actual_output": "제공된 영화 문서에서 답변을 확인할 수 없습니다.",
+      "retrieved_movies": [
+        "가능한 사랑",
+        "씬",
+        "레이 건"
+      ],
+      "mean_score": 0.0,
+      "scored_metrics": 6,
+      "lowest_metric": "Answer Correctness",
+      "lowest_metric_score": 0.0,
+      "reason": "정답 답변은 '아이 플레이 록키'라는 구체적인 영화 제목을 제시했으나, 답에서는 '제공된 영화 문서에서 답변을 확인할 수 없습니다'라고 답변할 수 없다는 입장을 취했습니다. 평가 단계 4에 따르면 정답 답변이 답변 가능함을 명시할 때 답이 답변 불가로 응답하면 높은 점수를 줄 수 없습니다. 또한 평가 단계 3에 따라 정답 답변과 다른 사실을 제시했으므로 크게 감점해야 합니다. 따라서 점수는 0점입니다."
+    },
+    {
+      "id": 45,
+      "question_type": "조건 검색",
+      "question": "2026년 3월 4일에 개봉한 애니메이션 장르의 104분짜리 영화 제목은 뭐야?",
+      "expected_output": "호퍼스",
+      "actual_output": "제공된 영화 문서에서 답변을 확인할 수 없습니다.",
+      "retrieved_movies": [
+        "와일드우드",
+        "미니언즈 & 몬스터즈",
+        "레이 건"
+      ],
+      "mean_score": 0.0,
+      "scored_metrics": 6,
+      "lowest_metric": "Answer Correctness",
+      "lowest_metric_score": 0.0,
+      "reason": "평가 단계 4에 따르면, 정답 답변이 답변할 수 없다는 문장이면 실제 답변도 답변할 수 없다고 했을 때만 높은 점수를 주어야 합니다. 그러나 이 테스트 케이스에서 정답 답변은 '호퍼스'로 명확한 영화 제목을 제시하고 있습니다. 반면 실제 답변은 '제공된 영화 문서에서 답변을 확인할 수 없습니다'라고 하여 답변할 수 없다고 응답했습니다. 이는 정답 답변의 핵심 사실인 영화 제목 '호퍼스'가 실제 답변에 누락되었고, 서로 다른 내용을 담고 있어 평가 단계 3에 따라 크게 감점되어야 합니다. 따라서 실제 답변은 정답 답변과 일치하지 않습니다."
+    }
+  ],
+  "note": "문서 밖 질문은 Answer Correctness만 평가했으며, 유형별 평균에는 해당 유형에서 실행한 지표 점수만 포함했습니다."
+}
