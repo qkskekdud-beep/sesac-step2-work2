@@ -6,12 +6,13 @@
 <header><div class="tag">0단계 구조 비교 · 안 A</div><h1>단일 분류 라우터</h1><div>모든 사용자 입력을 한 분류 노드가 가르고, 한 개의 라우팅 함수가 목적 노드로 보냅니다.</div></header>
 <section class="panel"><h2>그래프 구조</h2><div class="flow">
 <div class="node io"><b>START</b>Streamlit이 마지막 사용자 말을 전달</div><div class="arrow">↓</div>
-<div class="node model"><b>classify_input</b>Jev Choice: 답변 / 면접관 선택 / 결과 요청 / 잡담</div><div class="arrow">↓ 조건 라우팅</div>
+<div class="node model"><b>classify_input</b>Jev Choice: 면접관 선택 / 답변 / 결과 조회 / 결과 복기 / 잡담</div><div class="arrow">↓ 조건 라우팅</div>
 <div class="split">
  <div class="branch"><div class="branch-label">면접관 선택</div><div class="node decision"><b>select_interviewer</b>미선택이면 기술·인성·압박 지정<br>이미 선택했으면 새 세션 안내</div><div class="arrow">↓ 선택 완료</div><div class="node model"><b>ask_question</b>회사·직무·관점에 맞는 질문 하나</div></div>
  <div class="branch"><div class="branch-label">답변</div><div class="node model"><b>grade_answer</b>점수 1~5, 잘한 점, 고칠 점</div><div class="arrow">↓</div><div class="node decision"><b>round_gate</b>라운드가 5인지 확인</div><div class="small">5 미만 → ask_question</div><div class="node model"><b>write_report</b>코드로 점수 합산, Solar가 강점·약점·연습 제안 작성</div></div>
  <div class="branch"><div class="branch-label">결과 요청</div><div class="node model"><b>show_report</b>5라운드 전 진행 현황, 완료 후 저장된 최종 리포트</div></div>
- <div class="branch"><div class="branch-label">잡담</div><div class="node model"><b>small_talk</b>짧게 응답하고 면접 상태 유지</div></div>
+ <div class="branch"><div class="branch-label">결과 복기</div><div class="node model"><b>after_talk</b>점수 이유와 답변 개선 방향을 함께 논의</div></div>
+ <div class="branch"><div class="branch-label">잡담</div><div class="node model"><b>chat_reply</b>짧게 응답하고 면접 상태 유지</div></div>
 </div><div class="arrow">↓ 각 응답 노드</div><div class="node end"><b>END</b>체크포인터에 State 저장</div>
 </div><div class="small">답변 경로의 세부 연결: grade_answer → round_gate → (라운드 &lt; 5: ask_question / 라운드 = 5: write_report) → END. 결과 요청은 show_report → END입니다.</div></section>
 <section class="panel cols"><div><h2>State에 둘 값</h2><div class="small">messages, company, job, interviewer, round, current_question, scores, evaluations, report, intent. 대화 메시지와 진행 값을 분리해 저장합니다. 한 thread_id에 한 회사·직무·면접관을 고정합니다.</div></div><div><h2>장점과 단점</h2><div class="small"><b>장점</b> 수업의 분류 노드·라우팅 함수 패턴과 바로 맞고, 전체 흐름을 한눈에 설명하기 쉽습니다. 첫 구현 범위가 작습니다.<br><br><b>단점</b> 선택 전후 상태에 따른 처리를 각 목적 노드가 확인해야 합니다. 분류 갈래가 더 늘면 라우터가 커집니다.</div></div></section>

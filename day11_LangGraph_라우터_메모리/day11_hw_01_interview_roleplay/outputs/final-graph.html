@@ -14,12 +14,12 @@
     <h1>면접 준비 → 5라운드 면접 → 결과 분석·복기</h1>
     <p>최종 리포트를 보여 준 직후 <code>after_talk</code>가 개선점과 복기 질문을 먼저 건넵니다. 이후 사용자 입력은 분류 노드를 거쳐 복기 대화로 이어집니다.</p>
     <p class="small">기준: <a href="../README.md">README의 ‘최종 선택한 그래프 구조도’</a> · 구현 전 설계 그림이며 실제 그래프를 실행한 결과는 아닙니다.</p>
-    <div class="legend"><span>노드 8개 + START / END</span><span>연결 15개</span><span>실선: 일반 연결 · 점선: 조건 분기</span><a href="final-graph.svg">원본 그림 열기</a></div>
+    <div class="legend"><span>노드 9개 + START / END</span><span>연결 17개</span><span>실선: 일반 연결 · 점선: 조건 분기</span><a href="final-graph.svg">원본 그림 열기</a></div>
   </header>
-  <figure aria-label="최종 그래프 구조도"><img src="final-graph.svg" alt="분류 후 면접관 선택, 채점, 결과 조회, 복기로 분기한다. 채점 5회 후 write_report, show_report, after_talk, END 순서로 실행한다."></figure>
+  <figure aria-label="최종 그래프 구조도"><img src="final-graph.svg" alt="분류 후 면접관 선택, 채점, 결과 조회, 결과 복기, 잡담으로 분기한다. 채점 5회 후 write_report, show_report, after_talk, END 순서로 실행한다. 잡담은 chat_reply로 답하고 면접 상태를 보존한다."></figure>
   <section class="notes check">
     <h2>연결 확인 결과</h2>
-    <p>README에 적힌 노드 8개가 모두 포함되어 있습니다. 모든 노드는 START에서 도달할 수 있고 END까지 이어집니다. 고립된 노드나 이름만 있고 연결되지 않은 노드는 없습니다.</p>
+    <p>README에 적힌 노드 9개가 모두 포함되어 있습니다. 모든 노드는 START에서 도달할 수 있고 END까지 이어집니다. 결과 복기는 <code>after_talk</code>, 잡담은 <code>chat_reply</code>에서 처리합니다.</p>
     <p><code>round_gate → ask_question</code>으로 다음 질문을 만들면 <code>END</code>에서 사용자 답변을 기다립니다. 그림에 <code>END → START</code>를 엣지로 추가하지 않았습니다. 다음 입력이 들어올 때 같은 세션으로 새 실행을 시작한다는 뜻입니다.</p>
     <p><code>show_report</code> 뒤에는 두 갈래가 있습니다. 최종 리포트 표시 후에는 <code>after_talk → END</code>, 진행 중 현황 표시 후에는 <code>END</code>로 갑니다.</p>
   </section>
@@ -27,9 +27,9 @@
     <h2>별도로 확인할 두 가지</h2>
     <ol>
       <li><strong>면접관을 고르기 전에 답변한 경우:</strong> README에는 <code>select_interviewer</code>에서 선택을 안내한다고 적혀 있지만, 이 안내 후 어디로 가는지는 명시되어 있지 않습니다. 그림의 <code>select_interviewer → END</code>는 현재 명시된 ‘이미 선택한 면접관 변경 요청’ 조건만 표시했습니다. 선택 안내만 한 경우도 END로 보내는 조건을 추가하면 명확해집니다.</li>
-      <li><strong>‘그 밖의 말’의 분류:</strong> 엣지 설명에는 처리 경로가 있으나 <code>classify_input</code>의 네 유형 설명에는 일반 잡담 등 ‘그 밖의 말’이 어느 유형에 속하는지 적혀 있지 않습니다. 다음 분류 설계 단계에서 기존 유형에 포함할지 별도 유형으로 둘지 정해야 합니다.</li>
+      <li><strong>면접관을 고르기 전에 답변한 경우:</strong> README에는 <code>select_interviewer</code>에서 면접관 선택을 안내한다고 적혀 있지만, 이 안내 뒤 어디로 가는지는 명시되어 있지 않습니다. 그림의 <code>select_interviewer → END</code>는 이미 선택한 면접관을 바꾸려는 경우의 새 세션 안내를 표시합니다. 선택 전 답변도 안내 후 END로 보내는 조건을 더 명확히 적으면 됩니다.</li>
     </ol>
-    <p class="small">두 항목은 문서에 남아 있는 조건 설명의 빈틈입니다. 그림에 새로운 노드나 연결을 임의로 보태지 않았습니다.</p>
+    <p class="small">이 항목은 문서에 남아 있는 조건 설명의 빈틈입니다.</p>
   </section>
 </main></body>
 </html>

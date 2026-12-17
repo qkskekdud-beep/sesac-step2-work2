@@ -1,0 +1,31 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	classify_input(classify_input)
+	select_interviewer(select_interviewer)
+	ask_question(ask_question)
+	grade_answer(grade_answer)
+	show_report(show_report)
+	after_talk(after_talk)
+	chat_reply(chat_reply)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> classify_input;
+	classify_input -.-> after_talk;
+	classify_input -.-> chat_reply;
+	classify_input -.-> grade_answer;
+	classify_input -.-> select_interviewer;
+	classify_input -.-> show_report;
+	select_interviewer -.-> __end__;
+	select_interviewer -.-> ask_question;
+	after_talk --> __end__;
+	ask_question --> __end__;
+	chat_reply --> __end__;
+	grade_answer --> __end__;
+	show_report --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
