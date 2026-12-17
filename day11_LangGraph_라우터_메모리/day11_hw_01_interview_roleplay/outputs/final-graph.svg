@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1450" viewBox="0 0 1400 1450" role="img" aria-labelledby="title desc">
+  <title id="title">면접 롤플레잉 — 최종 선택한 그래프 구조도</title>
+  <desc id="desc">README의 노드 8개와 START, END 및 연결 15개. 분류 후 면접관 선택, 채점, 결과 조회, 면접 복기로 분기한다. 5라운드 채점 후 리포트를 작성하고 보여 준 뒤 after_talk를 같은 실행에서 시작한다.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#53657e"/></marker>
+    <style>
+      text{font-family:'Malgun Gothic',sans-serif;fill:#203047}
+      .heading{font-size:26px;font-weight:700}.caption{font-size:16px;fill:#53657e}
+      .edge{fill:none;stroke:#53657e;stroke-width:2.2;marker-end:url(#arrow)}
+      .conditional{stroke-dasharray:7 5}.label{font-size:16px;paint-order:stroke;stroke:#fff;stroke-width:6px;stroke-linejoin:round}
+      .name{font-size:22px;font-weight:700;text-anchor:middle}.role{font-size:16px;text-anchor:middle}
+      .box{stroke-width:2;rx:16}.prepare{fill:#edf5ff;stroke:#4675b2}.interview{fill:#ecf8f3;stroke:#36846c}.result{fill:#f5f0ff;stroke:#8b66b4}.gate{fill:#fff5e0;stroke:#bd8a31;stroke-width:2}.terminal{fill:#25364c;stroke:#25364c;stroke-width:2;rx:30}.terminal-text{fill:#fff;font-size:22px;font-weight:700;text-anchor:middle}
+    </style>
+  </defs>
+  <rect width="1400" height="1450" fill="#fff"/>
+  <text x="55" y="50" class="heading">면접 롤플레잉 · 최종 그래프</text>
+  <text x="55" y="80" class="caption">면접 준비 → 5라운드 면접 → 결과 분석·복기</text>
+  <path d="M1020 48 H1075" class="edge"/><text x="1090" y="54" class="caption">일반 연결</text>
+  <path d="M1020 78 H1075" class="edge conditional"/><text x="1090" y="84" class="caption">조건 분기</text>
+
+  <g id="edges">
+    <path data-from="START" data-to="classify_input" d="M630 142 V188" class="edge"/>
+    <path data-from="classify_input" data-to="select_interviewer" d="M500 236 H240 V394" class="edge conditional"/>
+    <text x="254" y="323" class="label">면접관 선택</text><text x="254" y="350" class="label">또는 선택 전 답변</text>
+    <path data-from="classify_input" data-to="grade_answer" d="M630 284 V394" class="edge conditional"/>
+    <text x="647" y="333" class="label">면접 진행 중</text><text x="647" y="359" class="label">현재 질문에 답변</text>
+    <path data-from="classify_input" data-to="show_report" d="M760 250 H1000 V744" class="edge conditional"/>
+    <text x="1015" y="400" class="label">결과 조회</text><text x="1015" y="429" class="label">또는 최종 리포트 표시 전</text><text x="1015" y="456" class="label">복기 요청·그 밖의 말</text>
+    <path data-from="classify_input" data-to="after_talk" d="M760 214 H1240 V1052 H1130" class="edge conditional"/>
+    <text x="1256" y="616" class="label">최종 리포트</text><text x="1256" y="643" class="label">표시 후</text><text x="1256" y="681" class="label">복기·추가 답변</text><text x="1256" y="708" class="label">그 밖의 말</text>
+    <path data-from="select_interviewer" data-to="ask_question" d="M240 490 V744" class="edge conditional"/>
+    <text x="255" y="588" class="label">처음 선택 완료</text>
+    <path data-from="select_interviewer" data-to="END" d="M110 442 H60 V1312 H550" class="edge conditional"/>
+    <text x="75" y="1120" class="label">이미 선택한 면접관 변경 요청</text><text x="75" y="1147" class="label">새 세션 안내 후 종료</text>
+    <path data-from="ask_question" data-to="END" d="M240 840 V1210 H575 V1280" class="edge"/>
+    <text x="255" y="957" class="label">질문 하나를 보여 주고</text><text x="255" y="985" class="label">다음 사용자 입력 대기</text>
+    <path data-from="grade_answer" data-to="round_gate" d="M630 490 V540" class="edge"/>
+    <path data-from="round_gate" data-to="ask_question" d="M485 610 H420 V792 H370" class="edge conditional"/>
+    <text x="434" y="683" class="label">채점 완료 5회 미만</text>
+    <path data-from="round_gate" data-to="write_report" d="M630 680 V744" class="edge conditional"/>
+    <text x="647" y="719" class="label">채점 완료 5회</text>
+    <path data-from="write_report" data-to="show_report" d="M760 792 H870" class="edge"/>
+    <path data-from="show_report" data-to="after_talk" d="M1000 840 V1004" class="edge conditional"/>
+    <text x="1015" y="910" class="label">최종 리포트 표시</text><text x="1015" y="938" class="label">같은 실행에서 복기 시작</text>
+    <path data-from="show_report" data-to="END" d="M870 818 H820 V1210 H685 V1280" class="edge conditional"/>
+    <text x="805" y="1140" class="label" text-anchor="end">진행 중 현황만 표시</text>
+    <path data-from="after_talk" data-to="END" d="M1000 1100 V1312 H710" class="edge"/>
+    <text x="1015" y="1190" class="label">복기 첫 말 또는</text><text x="1015" y="1217" class="label">후속 응답 후 종료</text>
+  </g>
+
+  <g data-node="START"><rect x="550" y="90" width="160" height="52" class="terminal"/><text x="630" y="124" class="terminal-text">START</text></g>
+  <g data-node="classify_input"><rect x="500" y="188" width="260" height="96" class="box prepare"/><text x="630" y="225" class="name">classify_input</text><text x="630" y="254" class="role">내 말의 유형과 진행 상황 확인</text></g>
+  <g data-node="select_interviewer"><rect x="110" y="394" width="260" height="96" class="box prepare"/><text x="240" y="430" class="name">select_interviewer</text><text x="240" y="460" class="role">기술·인성·압박 면접관 선택</text></g>
+  <g data-node="grade_answer"><rect x="500" y="394" width="260" height="96" class="box interview"/><text x="630" y="430" class="name">grade_answer</text><text x="630" y="460" class="role">1~5점 · 잘한 점 · 고칠 점</text></g>
+  <g data-node="round_gate"><path d="M630 540 L775 610 L630 680 L485 610 Z" class="gate"/><text x="630" y="605" class="name">round_gate</text><text x="630" y="634" class="role">5라운드 채점 완료?</text></g>
+  <g data-node="ask_question"><rect x="110" y="744" width="260" height="96" class="box interview"/><text x="240" y="779" class="name">ask_question</text><text x="240" y="809" class="role">회사·직무·면접관별 질문 하나</text></g>
+  <g data-node="write_report"><rect x="500" y="744" width="260" height="96" class="box result"/><text x="630" y="779" class="name">write_report</text><text x="630" y="809" class="role">총점·강점·약점·다음 연습 작성</text></g>
+  <g data-node="show_report"><rect x="870" y="744" width="260" height="96" class="box result"/><text x="1000" y="779" class="name">show_report</text><text x="1000" y="809" class="role">리포트·채점 또는 진행 현황 표시</text></g>
+  <g data-node="after_talk"><rect x="870" y="1004" width="260" height="96" class="box result"/><text x="1000" y="1040" class="name">after_talk</text><text x="1000" y="1070" class="role">개선점·복기 질문 / 후속 대화</text></g>
+  <g data-node="END"><rect x="550" y="1280" width="160" height="64" class="terminal"/><text x="630" y="1320" class="terminal-text">END</text></g>
+  <text x="55" y="1390" class="caption">END는 이번 입력의 처리 종료입니다. 다음 입력은 같은 thread_id의 저장된 상태로 START부터 다시 처리합니다.</text>
+  <text x="55" y="1420" class="caption">체크포인터와 화면은 실행 환경이며, README에 없는 별도 노드로 추가하지 않았습니다.</text>
+</svg>

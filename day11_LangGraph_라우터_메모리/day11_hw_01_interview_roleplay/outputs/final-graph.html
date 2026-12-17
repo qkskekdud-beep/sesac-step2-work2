@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>면접 롤플레잉 · 최종 선택한 그래프</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#203047;font-family:system-ui,'Malgun Gothic',sans-serif;line-height:1.65}main{max-width:1440px;margin:auto;padding:30px 22px 60px}header,.notes{padding:24px 30px;background:#fff;border:1px solid #dce3ed;border-radius:16px;margin-bottom:20px}h1{font-size:28px;margin:5px 0 8px}h2{font-size:21px;margin:0 0 10px}p{margin:8px 0}.eyebrow{color:#586c88;font-size:14px;font-weight:700}a{color:#245da0}code{background:#edf1f7;border-radius:4px;padding:2px 5px}figure{margin:0 0 24px;background:#fff;border:1px solid #dce3ed;border-radius:16px;overflow:auto}figure img{display:block;width:100%;min-width:1000px;height:auto}.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px}.legend span{padding:5px 12px;border-radius:6px;background:#edf1f7}.notes li{margin:10px 0}.check{border-left:5px solid #36846c}.pending{border-left:5px solid #bd8a31}.small{font-size:14px;color:#53657e}@media print{body{background:white}main{padding:0}figure img{min-width:0}header,.notes,figure{break-inside:avoid;border-radius:0}a{color:inherit}}
+  </style>
+</head>
+<body><main>
+  <header>
+    <div class="eyebrow">DAY 11 · A안 · README 기준 설계 그림</div>
+    <h1>면접 준비 → 5라운드 면접 → 결과 분석·복기</h1>
+    <p>최종 리포트를 보여 준 직후 <code>after_talk</code>가 개선점과 복기 질문을 먼저 건넵니다. 이후 사용자 입력은 분류 노드를 거쳐 복기 대화로 이어집니다.</p>
+    <p class="small">기준: <a href="../README.md">README의 ‘최종 선택한 그래프 구조도’</a> · 구현 전 설계 그림이며 실제 그래프를 실행한 결과는 아닙니다.</p>
+    <div class="legend"><span>노드 8개 + START / END</span><span>연결 15개</span><span>실선: 일반 연결 · 점선: 조건 분기</span><a href="final-graph.svg">원본 그림 열기</a></div>
+  </header>
+  <figure aria-label="최종 그래프 구조도"><img src="final-graph.svg" alt="분류 후 면접관 선택, 채점, 결과 조회, 복기로 분기한다. 채점 5회 후 write_report, show_report, after_talk, END 순서로 실행한다."></figure>
+  <section class="notes check">
+    <h2>연결 확인 결과</h2>
+    <p>README에 적힌 노드 8개가 모두 포함되어 있습니다. 모든 노드는 START에서 도달할 수 있고 END까지 이어집니다. 고립된 노드나 이름만 있고 연결되지 않은 노드는 없습니다.</p>
+    <p><code>round_gate → ask_question</code>으로 다음 질문을 만들면 <code>END</code>에서 사용자 답변을 기다립니다. 그림에 <code>END → START</code>를 엣지로 추가하지 않았습니다. 다음 입력이 들어올 때 같은 세션으로 새 실행을 시작한다는 뜻입니다.</p>
+    <p><code>show_report</code> 뒤에는 두 갈래가 있습니다. 최종 리포트 표시 후에는 <code>after_talk → END</code>, 진행 중 현황 표시 후에는 <code>END</code>로 갑니다.</p>
+  </section>
+  <section class="notes pending">
+    <h2>별도로 확인할 두 가지</h2>
+    <ol>
+      <li><strong>면접관을 고르기 전에 답변한 경우:</strong> README에는 <code>select_interviewer</code>에서 선택을 안내한다고 적혀 있지만, 이 안내 후 어디로 가는지는 명시되어 있지 않습니다. 그림의 <code>select_interviewer → END</code>는 현재 명시된 ‘이미 선택한 면접관 변경 요청’ 조건만 표시했습니다. 선택 안내만 한 경우도 END로 보내는 조건을 추가하면 명확해집니다.</li>
+      <li><strong>‘그 밖의 말’의 분류:</strong> 엣지 설명에는 처리 경로가 있으나 <code>classify_input</code>의 네 유형 설명에는 일반 잡담 등 ‘그 밖의 말’이 어느 유형에 속하는지 적혀 있지 않습니다. 다음 분류 설계 단계에서 기존 유형에 포함할지 별도 유형으로 둘지 정해야 합니다.</li>
+    </ol>
+    <p class="small">두 항목은 문서에 남아 있는 조건 설명의 빈틈입니다. 그림에 새로운 노드나 연결을 임의로 보태지 않았습니다.</p>
+  </section>
+</main></body>
+</html>
