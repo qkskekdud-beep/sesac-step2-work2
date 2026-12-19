@@ -2,13 +2,15 @@
 
 import os
 from pathlib import Path
-from typing import Annotated, Any, TypedDict
+from typing import Annotated, Any, Literal, TypedDict
 
 from dotenv import dotenv_values
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from langchain_upstage import ChatUpstage
 from langchain_typesafe import Choice, TypeSafeClassifier
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
+from pydantic import BaseModel, Field
 
 
 HERE = Path(__file__).resolve().parent
@@ -71,11 +73,37 @@ class InterviewState(TypedDict, total=False):
     interviewer_probabilities: dict[str, float]
     interviewer_selected_this_turn: bool
     current_question: str | None
+    asked_questions: list[str]
+    asked_topics: list[str]
     round: int
     scores: list[int]
     evaluations: list[dict[str, Any]]
     report: dict[str, Any] | None
     report_shown: bool
+
+
+class AnswerEvaluation(BaseModel):
+    """Solar가 반환하는 한 답변의 구조화 채점 결과."""
+
+    score: int = Field(ge=1, le=5, description="답변 점수. 1점에서 5점 사이의 정수")
+    strengths: list[str] = Field(description="답변에서 확인한 구체적인 강점")
+    improvements: list[str] = Field(description="답변을 바꾸기 위해 보완할 구체적인 점")
+
+
+class InterviewQuestionDraft(BaseModel):
+    """질문을 고유 주제에 배정한 뒤 실제로 내보낼 문장을 담는다."""
+
+    topic: Literal[
+        "concurrency_idempotency",
+        "database_transactions",
+        "api_design",
+        "caching",
+        "performance_scalability",
+        "resilience_observability",
+        "security_auth",
+        "testing_quality",
+    ] = Field(description="질문의 핵심 평가 주제. 앞에서 사용하지 않은 주제를 고른다")
+    question: str = Field(description="면접관이 말할 한국어 질문 하나")
 
 
 def classify_input(state: InterviewState) -> dict[str, Any]:
@@ -141,13 +169,156 @@ def route_after_interviewer(state: InterviewState) -> str:
 
 
 def ask_question(state: InterviewState) -> dict[str, Any]:
-    del state
-    return {"messages": [AIMessage("[자리 표시] 회사·직무별 면접 질문은 2단계에서 구현합니다.")]}
+    """회사·직무·면접관 관점과 이전 질문을 고려해 다음 질문 하나를 만든다."""
+    company = state.get("company", "")
+    job = state.get("job", "")
+    interviewer = state.get("interviewer", "기술") or "기술"
+    current_round = state.get("round", 0) + 1
+    asked_questions = state.get("asked_questions", [])
+    asked_topics = state.get("asked_topics", [])
+
+    interviewer_focus = {
+        "기술": "직무에 필요한 기술 지식, 문제 해결 과정, 설계 판단과 대안의 장단점을 확인합니다. 정확하고 분석적인 말투를 씁니다.",
+        "인성": "지원자의 실제 경험, 본인이 한 행동, 협업 방식, 결과와 배움을 확인합니다. 존중하고 차분한 말투를 씁니다.",
+        "압박": "지원자의 전제나 선택에 반론을 제기하고, 압박 상황에서도 근거를 들어 대응하는지 확인합니다. 단호하고 도전적인 말투를 쓰되 모욕하거나 위협하지 않습니다.",
+    }.get(interviewer, "직무 관련 경험과 판단을 확인하는 면접관으로 질문합니다.")
+
+    system_prompt = f"""[역할]
+당신은 {company}의 {job} 지원자를 면접하는 {interviewer} 면접관입니다.
+{interviewer_focus}
+
+[배경]
+현재 {current_round}/5 라운드입니다. 지원 회사는 {company}, 지원 직무는 {job}입니다.
+이미 한 질문 전체:
+{chr(10).join(f'- {question}' for question in asked_questions) if asked_questions else '- 아직 없습니다.'}
+
+[규칙]
+- 회사와 직무에 맞는 질문을 하되, 공개적으로 확인되지 않은 회사 내부 사실을 지어내지 않습니다.
+- 이전 질문을 읽고 각각의 핵심 평가 주제를 먼저 파악한 뒤, 아직 묻지 않은 다른 역량을 고릅니다.
+- 사례나 표현만 바꿔 핵심 주제를 반복하는 것도 중복입니다. 예를 들어 재고 차감 동시성 질문을 했다면 좌석 예약 동시성이나 멱등성 질문을 다시 하지 않습니다.
+- 백엔드 면접 질문의 주제는 concurrency_idempotency, database_transactions, api_design, caching, performance_scalability, resilience_observability, security_auth, testing_quality 중 하나입니다.
+- 이미 사용한 주제는 고르지 않습니다. 미사용 주제가 남아 있으면 다른 주제의 질문을 만듭니다.
+- 면접관의 관점과 말투를 유지합니다.
+- 한 번에 답변 가능한 질문 하나만 합니다.
+- 해설, 평가, 답변 예시, 질문 후보 목록은 덧붙이지 않습니다.
+
+[출력 형식]
+반드시 구조화 형식의 `topic`과 `question`을 반환합니다. `question`은 면접관이 실제로 말할 한국어 질문 한 개입니다."""
+
+    solar = ChatUpstage(model="solar-mini-4-5", temperature=0)
+    question_model = solar.with_structured_output(InterviewQuestionDraft)
+    draft = None
+    available_topics = [
+        "concurrency_idempotency",
+        "database_transactions",
+        "api_design",
+        "caching",
+        "performance_scalability",
+        "resilience_observability",
+        "security_auth",
+        "testing_quality",
+    ]
+    for attempt in range(3):
+        retry_note = ""
+        if attempt:
+            retry_note = (
+                f"직전 생성 주제 {draft.topic}는 이미 사용한 것으로 판단되어 거절했습니다. "
+                f"사용한 주제: {asked_topics}. 아래 미사용 주제 중 하나를 반드시 골라 새 질문을 만드세요: "
+                f"{[topic for topic in available_topics if topic not in asked_topics]}."
+            )
+        draft = question_model.invoke(
+            [
+                SystemMessage(content=system_prompt),
+                HumanMessage(
+                    content=(
+                        f"{current_round}라운드 질문을 만들어 주세요.\n"
+                        f"이미 사용한 주제: {asked_topics or '없음'}\n"
+                        f"{retry_note}"
+                    )
+                ),
+            ]
+        )
+        if draft.topic not in asked_topics:
+            break
+    else:
+        raise ValueError("Solar가 이전 라운드와 다른 면접 질문 주제를 만들지 못했습니다.")
+
+    question = draft.question.strip()
+    if not question:
+        raise ValueError("Solar가 면접 질문을 반환하지 않았습니다.")
+
+    return {
+        "current_question": question,
+        "asked_questions": [*asked_questions, question],
+        "asked_topics": [*asked_topics, draft.topic],
+        "messages": [AIMessage(question)],
+    }
 
 
 def grade_answer(state: InterviewState) -> dict[str, Any]:
-    del state
-    return {"messages": [AIMessage("[자리 표시] 답변 채점은 2단계에서 구현합니다.")]}
+    """현재 질문에 대한 답을 Solar로 채점해 State와 대화에 기록한다."""
+    messages = state.get("messages", [])
+    answer_message = next(
+        (message for message in reversed(messages) if isinstance(message, HumanMessage)),
+        None,
+    )
+    if answer_message is None:
+        raise ValueError("채점할 사용자 답변이 없습니다.")
+
+    question = state.get("current_question") or ""
+    answer = str(answer_message.content).strip()
+    company = state.get("company", "")
+    job = state.get("job", "")
+    interviewer = state.get("interviewer", "기술") or "기술"
+    round_number = state.get("round", 0) + 1
+    interviewer_focus = {
+        "기술": "기술적 정확성, 문제 해결 과정, 설계 판단과 대안 비교를 특히 평가합니다.",
+        "인성": "구체적인 본인 행동, 협업, 결과, 배운 점을 특히 평가합니다.",
+        "압박": "침착함, 반론에 대한 핵심 대응, 근거 있는 판단을 특히 평가합니다.",
+    }.get(interviewer, "질문에 대한 관련성, 근거, 구체성을 평가합니다.")
+
+    system_prompt = f"""당신은 {company}의 {job} 지원자를 평가하는 {interviewer} 면접관입니다.
+평가 초점: {interviewer_focus}
+
+공통 채점 기준:
+1점: 질문과 거의 관련 없는 답변이거나 실질적인 답이 거의 없습니다.
+2점: 일부 관련은 있지만 핵심 설명과 근거가 부족합니다.
+3점: 핵심은 답했지만 구체성, 완성도 또는 직무 연결이 부족합니다.
+4점: 구체적인 근거와 논리가 있고 직무에 잘 맞습니다.
+5점: 매우 구체적이고 구조적이며 근거, 판단, 결과가 뛰어납니다.
+
+답변 내용에 실제로 드러난 강점과 보완점을 평가합니다. 짧은 답변이나 "잘 모르겠습니다"도 정직한 답변으로 채점하되, 기술·경험 근거가 없으면 높은 점수를 주지 않습니다. 답변에 없는 내용을 지어내지 말고, 점수는 1~5 정수로 반환합니다."""
+    user_prompt = (
+        f"라운드: {round_number}/5\n"
+        f"질문: {question}\n"
+        f"지원자 답변: {answer}\n\n"
+        "이 답변을 채점해 주세요."
+    )
+
+    solar = ChatUpstage(model="solar-mini-4-5", temperature=0)
+    evaluation = solar.with_structured_output(AnswerEvaluation).invoke(
+        [SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)]
+    )
+    if not 1 <= evaluation.score <= 5:
+        raise ValueError(f"채점 점수가 범위를 벗어났습니다: {evaluation.score}")
+
+    evaluation_record = {
+        "round": round_number,
+        "question": question,
+        "answer": answer,
+        **evaluation.model_dump(),
+    }
+    score_text = (
+        f"{round_number}라운드 채점: {evaluation.score}/5\n"
+        f"잘한 점: {'; '.join(evaluation.strengths)}\n"
+        f"고칠 점: {'; '.join(evaluation.improvements)}"
+    )
+    return {
+        "round": round_number,
+        "scores": [*state.get("scores", []), evaluation.score],
+        "evaluations": [*state.get("evaluations", []), evaluation_record],
+        "messages": [AIMessage(score_text)],
+    }
 
 
 def show_report(state: InterviewState) -> dict[str, Any]:
@@ -193,6 +364,7 @@ def build_graph():
         route_after_interviewer,
         {"ask_question": "ask_question", END: END},
     )
-    for node in ("ask_question", "grade_answer", "show_report", "after_talk", "chat_reply"):
+    builder.add_edge("grade_answer", "ask_question")
+    for node in ("ask_question", "show_report", "after_talk", "chat_reply"):
         builder.add_edge(node, END)
     return builder.compile()
