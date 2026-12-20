@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="820" viewBox="0 0 1380 820" role="img" aria-labelledby="title desc">
+<title id="title">3단계 컴파일 그래프</title>
+<desc id="desc">다섯 라운드 채점 뒤 다음 질문 또는 결과 리포트로 분기하는 그래프</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#52647b"/></marker>
+<style>text{font-family:Arial,"Malgun Gothic",sans-serif;fill:#203047}.title{font-size:25px;font-weight:bold}.edge{stroke:#52647b;stroke-width:2;fill:none;marker-end:url(#arrow)}.cond{stroke-dasharray:6 4}.node{stroke:#4675a5;stroke-width:2;fill:#eff6ff}.term{stroke:#25364c;stroke-width:2;fill:#25364c}.label{font-size:16px;text-anchor:middle}.endlabel{font-size:18px;font-weight:bold;fill:white;text-anchor:middle}.legend{font-size:15px;fill:#52647b}</style></defs>
+<rect width="100%" height="100%" fill="white"/>
+<text x="35" y="42" class="title">3단계 컴파일 그래프 · 5라운드 분기와 결과 리포트</text>
+<text x="35" y="72" class="legend">실선: 일반 연결 · 점선: 분류 또는 라운드 조건 분기</text>
+<path class="edge" d="M 680 92 V 133"/>
+<path class="edge cond" d="M 680 197 Q 680 450.0 980 703"/>
+<path class="edge cond" d="M 680 197 Q 680 255.0 1180 313"/>
+<path class="edge cond" d="M 680 197 Q 680 255.0 390 313"/>
+<path class="edge cond" d="M 680 197 Q 680 255.0 145 313"/>
+<path class="edge cond" d="M 680 197 Q 680 450.0 700 703"/>
+<path class="edge" d="M 390 377 V 488"/>
+<path class="edge cond" d="M 390 552 Q 390 627.5 145 703"/>
+<path class="edge cond" d="M 390 552 Q 390 555.0 560 558"/>
+<path class="edge cond" d="M 145 377 Q 145 540.0 1230 703"/>
+<path class="edge cond" d="M 145 377 V 703"/>
+<path class="edge cond" d="M 800 735 Q 965.0 687 1130 735"/>
+<path class="edge cond" d="M 800 735 Q 840.0 783 880 735"/>
+<path class="edge" d="M 560 622 Q 560 662.5 700 703"/>
+<path class="edge" d="M 1080 735 H 1130"/>
+<path class="edge" d="M 245 735 H 1130"/>
+<path class="edge" d="M 1180 377 Q 1180 540.0 1230 703"/>
+<rect x="602" y="32" width="156" height="56" rx="28" class="term"/>
+<text x="680" y="66" class="endlabel">START</text>
+<rect x="580" y="133" width="200" height="64" rx="12" class="node"/>
+<text x="680" y="171" class="label">classify_input</text>
+<rect x="45" y="313" width="200" height="64" rx="12" class="node"/>
+<text x="145" y="351" class="label">select_interviewer</text>
+<rect x="45" y="703" width="200" height="64" rx="12" class="node"/>
+<text x="145" y="741" class="label">ask_question</text>
+<rect x="290" y="313" width="200" height="64" rx="12" class="node"/>
+<text x="390" y="351" class="label">grade_answer</text>
+<rect x="290" y="488" width="200" height="64" rx="12" class="node"/>
+<text x="390" y="526" class="label">round_gate</text>
+<rect x="460" y="558" width="200" height="64" rx="12" class="node"/>
+<text x="560" y="596" class="label">write_report</text>
+<rect x="600" y="703" width="200" height="64" rx="12" class="node"/>
+<text x="700" y="741" class="label">show_report</text>
+<rect x="880" y="703" width="200" height="64" rx="12" class="node"/>
+<text x="980" y="741" class="label">after_talk</text>
+<rect x="1080" y="313" width="200" height="64" rx="12" class="node"/>
+<text x="1180" y="351" class="label">chat_reply</text>
+<rect x="1152" y="707" width="156" height="56" rx="28" class="term"/>
+<text x="1230" y="741" class="endlabel">END</text>
+</svg>

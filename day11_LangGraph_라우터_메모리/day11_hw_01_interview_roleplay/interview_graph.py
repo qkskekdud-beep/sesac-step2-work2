@@ -106,6 +106,14 @@ class InterviewQuestionDraft(BaseModel):
     question: str = Field(description="면접관이 말할 한국어 질문 하나")
 
 
+class InterviewReportDraft(BaseModel):
+    """Solar가 반환하는 면접 강점, 약점과 다음 연습 항목."""
+
+    strengths: list[str] = Field(description="다섯 라운드에서 확인한 강점")
+    weaknesses: list[str] = Field(description="다섯 라운드에서 보완할 약점")
+    next_practice: list[str] = Field(description="약점을 보완하는 구체적인 다음 연습")
+
+
 def classify_input(state: InterviewState) -> dict[str, Any]:
     """사용자 말을 다섯 유형 가운데 하나로 고르고 선택지별 확률도 보관한다."""
     messages = state.get("messages", [])
@@ -127,6 +135,8 @@ def route_by_intent(state: InterviewState) -> str:
     """고른 유형과 리포트 표시 여부에 따라 다음 노드를 반환한다."""
     if state.get("intent") == "면접 답변" and not state.get("interviewer"):
         return "select_interviewer"
+    if state.get("intent") == "면접 답변" and state.get("round", 0) >= 5:
+        return "after_talk"
     routes = {
         "면접관 선택·변경": "select_interviewer",
         "면접 답변": "grade_answer",
@@ -321,9 +331,95 @@ def grade_answer(state: InterviewState) -> dict[str, Any]:
     }
 
 
+def round_gate(state: InterviewState) -> dict[str, Any]:
+    """채점 완료 후 조건 분기 노드까지 State를 전달한다."""
+    return {}
+
+
+def route_after_round(state: InterviewState) -> str:
+    """다섯 답변을 채점했으면 결과 작성, 아니면 다음 질문으로 보낸다."""
+    round_number = state.get("round", 0)
+    if round_number != len(state.get("scores", [])) or round_number != len(state.get("evaluations", [])):
+        raise ValueError("round, scores, evaluations의 완료 라운드 수가 서로 다릅니다.")
+    return "write_report" if state.get("round", 0) >= 5 else "ask_question"
+
+
+def write_report(state: InterviewState) -> dict[str, Any]:
+    """다섯 라운드 평가를 바탕으로 Solar 구조화 결과 리포트를 작성한다."""
+    evaluations = state.get("evaluations", [])[:5]
+    scores = state.get("scores", [])[:5]
+    if len(evaluations) != 5 or len(scores) != 5:
+        raise ValueError("최종 리포트는 다섯 라운드의 평가와 점수가 있어야 합니다.")
+    if state.get("round", 0) < 5:
+        raise ValueError("다섯 라운드 채점 전에 최종 리포트를 작성할 수 없습니다.")
+
+    system_prompt = f"""당신은 {state.get('company', '')}의 {state.get('job', '')} 기술 면접 결과를 종합하는 면접관입니다.
+다섯 라운드의 질문, 지원자 답변, 점수, 잘한 점, 고칠 점만 근거로 리포트를 작성합니다.
+강점과 약점은 라운드 평가에서 반복되거나 전체 결과에 중요한 점을 구체적으로 요약합니다.
+다음 연습은 약점에 직접 대응하는 구체적이고 실행 가능한 행동으로 씁니다.
+평가에 없는 성향이나 경험을 추측하지 않습니다. 총점은 계산하거나 출력하지 않습니다.
+강점, 약점, 다음 연습은 각각 한국어 문자열 목록으로 반환합니다."""
+    solar = ChatUpstage(model="solar-mini-4-5", temperature=0)
+    draft = solar.with_structured_output(InterviewReportDraft).invoke(
+        [
+            SystemMessage(content=system_prompt),
+            HumanMessage(
+                content=(
+                    f"회사: {state.get('company', '')}\n"
+                    f"직무: {state.get('job', '')}\n"
+                    f"면접관: {state.get('interviewer', '')}\n"
+                    f"다섯 라운드 평가: {evaluations}"
+                )
+            ),
+        ]
+    )
+    report = {
+        "total_score": sum(scores),
+        **draft.model_dump(),
+    }
+    return {"report": report}
+
+
+def route_after_show_report(state: InterviewState) -> str:
+    """최종 리포트를 방금 보여 줬으면 복기로 이어 간다."""
+    return "after_talk" if state.get("report_shown", False) and state.get("report") else END
+
+
 def show_report(state: InterviewState) -> dict[str, Any]:
-    del state
-    return {"messages": [AIMessage("[자리 표시] 진행 현황과 결과 표시는 다음 단계에서 구현합니다.")]}
+    """이전 자리 표시 대신 진행 현황 또는 최종 리포트를 보여 준다."""
+    report = state.get("report")
+    evaluations = state.get("evaluations", [])
+    if not report:
+        lines = [f"면접 진행 현황: {state.get('round', 0)}/5 라운드"]
+        if evaluations:
+            for item in evaluations:
+                lines.append(
+                    f"{item['round']}라운드 {item['score']}/5 — "
+                    f"잘한 점: {'; '.join(item['strengths'])} / "
+                    f"고칠 점: {'; '.join(item['improvements'])}"
+                )
+        else:
+            lines.append("아직 채점이 완료된 답변이 없습니다.")
+        lines.append("최종 결과 리포트는 5라운드가 끝난 뒤 확인할 수 있습니다.")
+        return {"messages": [AIMessage("\n".join(lines))]}
+
+    lines = [
+        f"면접 결과 리포트 — {state.get('company', '')} / {state.get('job', '')}",
+        f"총점: {report['total_score']}/25",
+        "강점:",
+        *[f"- {item}" for item in report["strengths"]],
+        "약점:",
+        *[f"- {item}" for item in report["weaknesses"]],
+        "다음에 연습할 것:",
+        *[f"- {item}" for item in report["next_practice"]],
+        "라운드별 채점:",
+        *[
+            f"- {item['round']}라운드 {item['score']}/5: 잘한 점 {'; '.join(item['strengths'])}; "
+            f"고칠 점 {'; '.join(item['improvements'])}"
+            for item in evaluations
+        ],
+    ]
+    return {"report_shown": True, "messages": [AIMessage("\n".join(lines))]}
 
 
 def after_talk(state: InterviewState) -> dict[str, Any]:
@@ -343,6 +439,8 @@ def build_graph():
     builder.add_node("select_interviewer", select_interviewer)
     builder.add_node("ask_question", ask_question)
     builder.add_node("grade_answer", grade_answer)
+    builder.add_node("round_gate", round_gate)
+    builder.add_node("write_report", write_report)
     builder.add_node("show_report", show_report)
     builder.add_node("after_talk", after_talk)
     builder.add_node("chat_reply", chat_reply)
@@ -364,7 +462,18 @@ def build_graph():
         route_after_interviewer,
         {"ask_question": "ask_question", END: END},
     )
-    builder.add_edge("grade_answer", "ask_question")
-    for node in ("ask_question", "show_report", "after_talk", "chat_reply"):
+    builder.add_edge("grade_answer", "round_gate")
+    builder.add_conditional_edges(
+        "round_gate",
+        route_after_round,
+        {"ask_question": "ask_question", "write_report": "write_report"},
+    )
+    builder.add_edge("write_report", "show_report")
+    builder.add_conditional_edges(
+        "show_report",
+        route_after_show_report,
+        {"after_talk": "after_talk", END: END},
+    )
+    for node in ("ask_question", "after_talk", "chat_reply"):
         builder.add_edge(node, END)
     return builder.compile()
