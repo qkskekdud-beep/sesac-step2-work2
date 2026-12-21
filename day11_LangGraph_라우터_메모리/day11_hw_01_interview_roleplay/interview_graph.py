@@ -432,8 +432,8 @@ def chat_reply(state: InterviewState) -> dict[str, Any]:
     return {"messages": [AIMessage("[자리 표시] 잡담 응답은 다음 단계에서 구현합니다.")]}
 
 
-def build_graph():
-    """분류·면접관 선택 및 나머지 유형의 자리 표시 노드를 연결한다."""
+def build_graph(checkpointer: Any = None):
+    """분류·면접관 선택 및 나머지 유형 노드를 연결하고 선택적으로 체크포인터를 단다."""
     builder = StateGraph(InterviewState)
     builder.add_node("classify_input", classify_input)
     builder.add_node("select_interviewer", select_interviewer)
@@ -476,4 +476,4 @@ def build_graph():
     )
     for node in ("ask_question", "after_talk", "chat_reply"):
         builder.add_edge(node, END)
-    return builder.compile()
+    return builder.compile(checkpointer=checkpointer)

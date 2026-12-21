@@ -1,0 +1,19 @@
+{
+  "database": "C:\\Users\\qkske\\sesac\\sesac-step2-practice\\내작업\\day11_LangGraph_라우터_메모리\\day11_hw_01_interview_roleplay\\checkpoint.db",
+  "thread_id": "day11-step4-storage-test-001",
+  "tables": [
+    "checkpoints",
+    "writes"
+  ],
+  "saved_state_read_using_new_connection": {
+    "company": "네이버",
+    "job": "백엔드 개발자",
+    "interviewer": "기술",
+    "round": 0,
+    "scores": [],
+    "current_question": "여러 사용자가 동시에 같은 자원을 갱신하는 상황을 가정해 봅시다. 예를 들어 재고나 좌석처럼 중복 차감되면 안 되는 값을 다룰 때, 동시 요청을 어떻게 처리할지 설계해 보세요. 어떤 방식으로 충돌을 감지하고, 재시도나 실패 응답은 어떻게 다룰지 구체적으로 설명해 주세요.",
+    "asked_questions": [
+      "여러 사용자가 동시에 같은 자원을 갱신하는 상황을 가정해 봅시다. 예를 들어 재고나 좌석처럼 중복 차감되면 안 되는 값을 다룰 때, 동시 요청을 어떻게 처리할지 설계해 보세요. 어떤 방식으로 충돌을 감지하고, 재시도나 실패 응답은 어떻게 다룰지 구체적으로 설명해 주세요."
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "세션_목록": [
+    {
+      "thread_id": "6d008515-52d0-48fa-919e-9146ddfd2b16",
+      "company": "카카오",
+      "job": "백엔드 개발자",
+      "interviewer": "기술",
+      "created_at": "2026-12-21T00:53:33+00:00",
+      "updated_at": "2026-12-21T00:54:17+00:00"
+    },
+    {
+      "thread_id": "45ab6fa6-d7d5-410d-8907-f41f5617ae21",
+      "company": "네이버",
+      "job": "백엔드 개발자",
+      "interviewer": "기술",
+      "created_at": "2026-12-21T00:53:33+00:00",
+      "updated_at": "2026-12-21T00:53:56+00:00"
+    }
+  ],
+  "새_연결_복원": [
+    {
+      "thread_id": "45ab6fa6-d7d5-410d-8907-f41f5617ae21",
+      "company": "네이버",
+      "job": "백엔드 개발자",
+      "interviewer": "기술",
+      "round": 2,
+      "scores": [
+        5,
+        5
+      ]
+    },
+    {
+      "thread_id": "6d008515-52d0-48fa-919e-9146ddfd2b16",
+      "company": "카카오",
+      "job": "백엔드 개발자",
+      "interviewer": "기술",
+      "round": 2,
+      "scores": [
+        5,
+        5
+      ]
+    }
+  ],
+  "한_세션_추가_진행_후": [
+    {
+      "thread_id": "45ab6fa6-d7d5-410d-8907-f41f5617ae21",
+      "company": "네이버",
+      "job": "백엔드 개발자",
+      "interviewer": "기술",
+      "round": 3,
+      "scores": [
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "thread_id": "6d008515-52d0-48fa-919e-9146ddfd2b16",
+      "company": "카카오",
+      "job": "백엔드 개발자",
+      "interviewer": "기술",
+      "round": 2,
+      "scores": [
+        5,
+        5
+      ]
+    }
+  ]
+}
