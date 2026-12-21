@@ -39,14 +39,23 @@ def load_llm():
 def make_reply(messages):
     """대화 기록을 받아 비서의 답을 돌려줍니다."""
     # TODO 5단계: 아래 두 줄 대신 4단계 그래프를 부릅니다
-    history = [("system", SYSTEM_PROMPT)] + [(m["role"], m["content"]) for m in messages]  # 시스템 지시 뒤에 지난 대화를 잇습니다
-    return load_llm().invoke(history).content  # Solar 의 답 글
+    from graph_ui_bridge import start_turn
+    try:
+        result = start_turn(st.session_state.thread_id, messages[-1]["content"])  # 시스템 지시 뒤에 지난 대화를 잇습니다
+    except Exception:
+        st.session_state.graph_error = True
+        st.rerun()
+    if result["pending"]:
+        st.session_state.pending = result["pending"]
+        st.session_state.pending_key = uuid.uuid4().hex
+        st.rerun()
+    return result["reply"]  # Solar 의 답 글
 
 
 st.set_page_config(page_title="디스코드 미니 비서",          # 브라우저 탭에 보이는 제목
                    page_icon=":material/forum:")          # 브라우저 탭에 보이는 아이콘
 st.title("디스코드 미니 비서")  # 화면 맨 위 제목
-st.caption("지금은 Solar 가 그래프와 MCP 도구 없이 답합니다. 내 할 일과 디스코드 채널을 모르고, 알림을 보내지 못합니다.")
+st.caption("할 일과 디스코드를 도와드려요. 변경이나 메시지 전송은 승인 후 실행합니다.")
 
 if not os.getenv("UPSTAGE_API_KEY"):  # 값을 화면에 보이지 않고 있는지만 확인합니다
     st.warning("저장소 맨 위 .env 에 UPSTAGE_API_KEY 를 적고 앱을 다시 켭니다.")
@@ -56,6 +65,23 @@ if later:
     st.info(f"저장소 맨 위 .env 에 아직 {', '.join(later)} 가 없습니다. 준비 절과 2단계를 마치면 적습니다.")
 
 # TODO 5단계: 사이드바(st.sidebar)에 "새 대화" 버튼을 둡니다
+import uuid
+
+if "thread_id" not in st.session_state:
+    st.session_state.thread_id = uuid.uuid4().hex
+if "pending" not in st.session_state:
+    st.session_state.pending = []
+if "pending_key" not in st.session_state:
+    st.session_state.pending_key = ""
+if "graph_error" not in st.session_state:
+    st.session_state.graph_error = False
+if st.sidebar.button("새 대화"):
+    st.session_state.thread_id = uuid.uuid4().hex
+    st.session_state.messages = []
+    st.session_state.pending = []
+    st.session_state.pending_key = ""
+    st.session_state.graph_error = False
+    st.rerun()
 
 if "messages" not in st.session_state:  # 처음 열 때만 빈 대화 기록을 만듭니다
     st.session_state.messages = []  # 대화 기록. role 은 user 또는 assistant 입니다
@@ -68,6 +94,50 @@ for message in st.session_state.messages:  # 화면이 다시 그려질 때 지�
         st.markdown(message["content"])
 
 # TODO 5단계: 그래프가 승인 후 실행 도구 앞에서 멈추면 도구 이름과 인자, 승인과 거절 버튼을 보이고 누른 결정으로 이어 갑니다
+if st.session_state.graph_error:
+    st.error("요청을 끝까지 처리하지 못했습니다. 작업이 실행됐는지 확인한 뒤 새 대화를 시작해 주세요.")
+    st.stop()
+
+if st.session_state.pending:
+    import json
+    from graph_ui_bridge import resume_turn
+
+    st.subheader("작업 확인")
+    requests = st.session_state.pending
+    choices = []
+    for index, request in enumerate(requests):
+        st.write(f"도구 {index + 1}: {request['name']}")
+        st.code(json.dumps(request["args"], ensure_ascii=False, indent=2), language="json")
+        if len(requests) > 1:
+            choice = st.radio(f"요청 {index + 1} 결정", ["승인", "거절"], index=None,
+                              key=f"approval_{st.session_state.pending_key}_{index}")
+            choices.append(choice)
+
+    decisions = None
+    if len(requests) == 1:
+        approve_col, reject_col = st.columns(2)
+        if approve_col.button("승인", type="primary"):
+            decisions = ["approve"]
+        if reject_col.button("거절"):
+            decisions = ["reject"]
+    elif st.button("선택한 결정 적용", disabled=any(choice is None for choice in choices)):
+        decisions = ["approve" if choice == "승인" else "reject" for choice in choices]
+
+    if decisions is not None:
+        st.session_state.pending = []
+        try:
+            with st.spinner("선택한 결정을 처리하고 있습니다"):
+                result = resume_turn(st.session_state.thread_id, decisions)
+        except Exception:
+            st.session_state.graph_error = True
+            st.rerun()
+        if result["pending"]:
+            st.session_state.pending = result["pending"]
+            st.session_state.pending_key = uuid.uuid4().hex
+        else:
+            st.session_state.messages.append({"role": "assistant", "content": result["reply"]})
+        st.rerun()
+    st.stop()
 question = st.chat_input("예: 오늘 할 일 추천해 줘")  # 입력 칸에 흐리게 보이는 안내 글
 if question:
     st.session_state.messages.append({"role": "user", "content": question})  # 내 말을 대화 기록에 더합니다
